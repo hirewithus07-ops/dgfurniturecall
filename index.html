@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DG Furniture – Call Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--mar:#6b1426;--mar2:#4a0d1a;--cr:#f6ebd9;--gold:#c9a24b;--ink:#2a1015;--card:#fffaf0;--line:#e2d3b3}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:'Hind Vadodara',system-ui,sans-serif;background:var(--cr);color:var(--ink);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+h2,h3{font-family:'Playfair Display','Hind Vadodara',serif;margin:0 0 .6rem}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:.6rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);margin-bottom:.4rem}
+button,.btn{cursor:pointer;border:0;border-radius:6px;padding:.6rem 1rem;background:var(--mar);color:#fff;font-weight:600;text-decoration:none;display:inline-block;text-align:center}
+.btn{background:var(--gold);color:var(--mar2)}
+button.g{background:transparent;color:var(--ink);border:1px solid var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#login{min-height:100vh;display:grid;place-items:center;background:var(--mar2);padding:1rem}
+.lbox{width:min(360px,100%);text-align:center;color:#f6ebd9}
+.lbox input{background:#fffaf0;color:#2a1015}
+.arch path{fill:none;stroke:var(--gold);stroke-width:3;stroke-dasharray:420;stroke-dashoffset:420;animation:dr 2.2s ease forwards}
+.arch text{fill:var(--gold);font-family:'Playfair Display',serif;font-size:30px;opacity:0;animation:fi 1s 1.6s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}@keyframes fi{to{opacity:1}}@keyframes gr{from{width:0}}
+@keyframes ri{from{opacity:0;transform:translateX(-14px)}}@keyframes fu{from{opacity:0;transform:translateY(10px)}}
+.err{color:#ffb4b4;min-height:1.4em;font-size:.9rem}
+header{background:var(--mar);color:#f6ebd9;padding:.8rem 1rem;display:flex;align-items:center;gap:.6rem;border-bottom:3px solid var(--gold)}
+header b{font-family:'Playfair Display',serif;font-size:1.2rem;flex:1}
+header button{background:transparent;border:1px solid var(--gold);padding:.35rem .7rem}
+nav{display:flex;gap:.3rem;overflow-x:auto;padding:.6rem 1rem;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{background:transparent;color:var(--ink);white-space:nowrap}
+nav button.on{background:var(--mar);color:#fff}
+main{max-width:900px;margin:auto;padding:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:1rem;margin-bottom:.8rem;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(74,13,26,.15)}
+.num{font-family:'Playfair Display',serif;font-size:2rem;color:var(--mar)}
+form.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem;margin-bottom:.6rem}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:.5rem;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mar)}
+.note{font-size:.85rem;opacity:.85;border-left:3px solid var(--gold);padding:.3rem .7rem;margin:.6rem 0}
+.bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.bar>*{flex:1;min-width:120px}
+.prog{height:8px;background:var(--line);border-radius:4px;margin-bottom:1rem;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);animation:gr 1s ease}
+.bd{padding:.15rem .6rem;border-radius:99px;background:var(--line);font-size:.85rem}.bd.ok{background:var(--gold);color:var(--mar2)}.bd.nn{opacity:.5}
+.pg{animation:fu .4s ease}tbody tr,.sc{animation:ri .45s ease both}
+.sc h3{margin:0}.sc small{opacity:.7}
+.toast{position:fixed;left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:var(--mar2);color:#f6ebd9;border-left:4px solid var(--gold);padding:.7rem 1rem;border-radius:8px;z-index:9;animation:fu .3s}
+td .btn{padding:.35rem .6rem}td select,td input{margin:0}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style></head><body>
+<div id="login"><div class="lbox">
+<svg class="arch" viewBox="0 0 200 150" width="190" aria-label="DG Furniture"><path d="M40 130V70a60 60 0 0 1 120 0v60M55 130V72a45 45 0 0 1 90 0v58"/><text x="100" y="105" text-anchor="middle">DG</text></svg>
+<h2>DG Furniture</h2><div style="margin-bottom:.8rem">Call Manager · Since 1995</div>
+<input id="pw" type="password"><input id="pw2" type="password" hidden>
+<label style="display:flex;gap:.4rem;justify-content:center;align-items:center;margin:.3rem 0 .5rem"><input type="checkbox" style="width:auto;margin:0" onchange="['pw','pw2'].forEach(i=>document.getElementById(i).type=this.checked?'text':'password')"><span id="shw"></span></label>
+<button type="button" id="clr" class="g" style="width:100%;margin-bottom:.5rem;color:#f6ebd9" onclick="pw.value='';pw2.value='';pw.focus()"></button>
+<div class="err" id="err"></div><button id="go" style="width:100%"></button></div></div>
+<div id="app" hidden><header><b>DG Furniture</b><button id="lo" onclick="logout()"></button></header><nav id="nav"></nav><main id="main"></main></div>
+<div id="staff" hidden></div>
+<script>
+const KEY='dgc_v1',$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
+const DEF=['Interested','Not interested','No answer','Call back','Order received'];
+const L={
+en:{pwph:'Password',conf:'Confirm password',setpw:'Set password',login:'Login',show:'Show password',clear:'Clear all',logout:'Logout',min6:'At least 6 characters',nomatch:'Passwords do not match',wrong:'Wrong password',
+ov:'Overview',num:'Numbers & results',staff:'Staff & links',set:'Settings',total:'Total numbers',asgd:'Assigned',called:'Called',orders:'Orders',bys:'By staff',stf:'Staff',
+addnum:'Add number',name:'Name',city:'City',phone:'Phone number',phs:'Phone',note:'Note (optional)',notec:'Note',add:'Add',bulkph:'One per line: name, city, phone, note',addall:'Add all',
+code:'Staff result code',paste:'Paste code here',addcode:'Add code',xl:'Download Excel',hint:'Status and notes appear next to each number below.',status:'Status',calls:'Calls',last:'Last',
+staffname:'Staff name',addstaff:'Add staff',unas:'Unassigned numbers',howmany:'How many numbers to assign',assign:'Assign',mklink:'Create link',asg:'assigned',done:'done',pend:'pending',linknote:'Each link contains only that staff member’s pending numbers. Send it on WhatsApp.',
+upd:'calls updated',bad:'Invalid code',sts:'Statuses (shown to staff)',newst:'New status',wa:'Your WhatsApp number (with country code)',chpw:'Change password',bk:'Backup (.json)',rs:'Restore',dnote:'Data is saved only in this browser. Take regular backups.',lang:'Language',newpw:'New password (min 6)',
+sstat:'Status…',sph:'Note / order details',scall:'× called',send:'Send results to admin',sent:'Code copied. Send it to the admin on WhatsApp.',badlink:'Invalid link',nt:'Notifications',recall:'Recall',dupn:'Duplicate numbers deleted',clrN:'Clear all',noN:'No notifications',rmst:'Remove staff',rmsc:'Remove this staff? Their pending numbers become unassigned.',delc:'Delete this number?',from:'From date',to:'To date',xlhint:'Leave dates empty to download all data from the start.',added:'added'},
+gu:{pwph:'પાસવર્ડ',conf:'પાસવર્ડ ફરી લખો',setpw:'પાસવર્ડ સેટ કરો',login:'લોગિન',show:'પાસવર્ડ બતાવો',clear:'બધું ભૂંસો',logout:'લોગઆઉટ',min6:'ઓછામાં ઓછા 6 અક્ષર',nomatch:'પાસવર્ડ મેચ નથી',wrong:'પાસવર્ડ ખોટો છે',
+ov:'ઓવરવ્યૂ',num:'નંબર અને પરિણામ',staff:'સ્ટાફ અને લિંક',set:'સેટિંગ્સ',total:'કુલ નંબર',asgd:'સોંપેલા',called:'કૉલ થયા',orders:'ઓર્ડર',bys:'સ્ટાફ પ્રમાણે',stf:'સ્ટાફ',
+addnum:'નંબર ઉમેરો',name:'નામ',city:'શહેર',phone:'ફોન નંબર',phs:'ફોન',note:'નોંધ (વૈકલ્પિક)',notec:'નોંધ',add:'ઉમેરો',bulkph:'એક લાઇનમાં એક: નામ, શહેર, ફોન, નોંધ',addall:'બધા ઉમેરો',
+code:'સ્ટાફનો રિઝલ્ટ કોડ',paste:'કોડ અહીં પેસ્ટ કરો',addcode:'કોડ ઉમેરો',xl:'Excel ડાઉનલોડ',hint:'સ્ટેટસ અને નોંધ નીચે દરેક નંબરની સાથે જ દેખાશે.',status:'સ્ટેટસ',calls:'કૉલ',last:'છેલ્લે',
+staffname:'સ્ટાફનું નામ',addstaff:'સ્ટાફ ઉમેરો',unas:'વણસોંપેલા નંબર',howmany:'કેટલા નંબર સોંપવા',assign:'સોંપો',mklink:'લિંક બનાવો',asg:'સોંપ્યા',done:'પૂરા',pend:'બાકી',linknote:'દરેક લિંકમાં ફક્ત તે સ્ટાફના બાકી નંબર હોય છે. લિંક WhatsApp થી મોકલો.',
+upd:'કૉલ અપડેટ થયા',bad:'કોડ ખોટો છે',sts:'સ્ટેટસ (સ્ટાફને દેખાશે)',newst:'નવું સ્ટેટસ',wa:'તમારો WhatsApp નંબર (દેશ કોડ સાથે)',chpw:'પાસવર્ડ બદલો',bk:'Backup (.json)',rs:'Restore',dnote:'ડેટા ફક્ત આ બ્રાઉઝરમાં સેવ થાય છે. નિયમિત Backup લો.',lang:'ભાષા',newpw:'નવો પાસવર્ડ (ઓછામાં ઓછા 6)',
+sstat:'સ્ટેટસ…',sph:'નોંધ / ઓર્ડર વિગત',scall:'× કૉલ',send:'એડમિનને પરિણામ મોકલો',sent:'કોડ કૉપી થયો. WhatsApp થી એડમિનને મોકલો.',badlink:'લિંક ખોટી છે',nt:'નોટિફિકેશન',recall:'ફરી કૉલ',dupn:'ડુપ્લિકેટ નંબર ડિલીટ થયા',clrN:'બધી ભૂંસો',noN:'કોઈ નોટિફિકેશન નથી',rmst:'સ્ટાફ કાઢો',rmsc:'આ સ્ટાફ કાઢવો? તેના બાકી નંબર વણસોંપેલા થઈ જશે.',delc:'આ નંબર ડિલીટ કરવો?',from:'તારીખથી',to:'તારીખ સુધી',xlhint:'તારીખ ખાલી રાખો તો શરૂઆતથી બધો ડેટા આવશે.',added:'ઉમેરાયા'}};
+let lang='en';const t=k=>L[lang][k];
+const fmt=d=>d?new Date(d).toLocaleString('en-IN'):'';
+
+/* ---------- STAFF VIEW ---------- */
+function staffMode(P){
+ lang=P.l||'en';$('#login').hidden=true;const el=$('#staff'),k='dgs_'+P.id;el.hidden=false;
+ let S=JSON.parse(localStorage.getItem(k)||'{}');const sv=()=>localStorage.setItem(k,JSON.stringify(S));
+ const g=c=>{const x=S[c[0]];return x&&(x.rv||0)===(c[5]||0)?x:{}},F=i=>P.c.find(x=>x[0]==i);
+ const draw=()=>{const done=P.c.filter(c=>g(c).st).length;
+  el.innerHTML=`<header><b>${esc(P.n)}</b><span>${done}/${P.c.length}</span></header><main><div class="prog"><i style="width:${P.c.length?done/P.c.length*100:0}%"></i></div>`+
+  P.c.map(c=>{const s=g(c);return `<div class="card sc"><h3>${esc(c[1])}</h3><div style="margin:.3rem 0 .6rem">📍 ${esc(c[2])}${c[4]?' · '+esc(c[4]):''}</div>
+  <div class="bar"><a class="btn" href="tel:${esc(String(c[3]).replace(/[^\d+]/g,''))}" onclick="mark(${c[0]})">📞 Call</a>
+  <select onchange="setS(${c[0]},this.value)"><option value="">${t('sstat')}</option>${P.st.map(x=>`<option ${s.st===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+  <input placeholder="${t('sph')}" value="${esc(s.note||'')}" onchange="setN(${c[0]},this.value)">${s.n?`<small>${s.n}${t('scall')} · ${fmt(s.at)}</small>`:''}</div>`}).join('')+
+  `<button style="width:100%" onclick="send()">${t('send')}</button><textarea id="rc" rows="3" readonly hidden></textarea><div id="wa"></div></main>`};
+ window.mark=i=>{const c=F(i),x=g(c);S[i]={...x,rv:c[5]||0,n:(x.n||0)+1,at:new Date().toISOString()};sv()};
+ window.setS=(i,v)=>{const c=F(i);S[i]={...g(c),rv:c[5]||0,st:v,at:new Date().toISOString()};sv();draw()};
+ window.setN=(i,v)=>{const c=F(i);S[i]={...g(c),rv:c[5]||0,note:v};sv()};
+ window.send=()=>{const code=b64e({id:P.id,n:P.n,r:S}),x=$('#rc');x.hidden=false;x.value=code;x.select();navigator.clipboard&&navigator.clipboard.writeText(code);
+  $('#wa').innerHTML=`<p class="note">${t('sent')}</p><a class="btn" style="width:100%" href="https://wa.me/${esc(P.adm||'')}?text=${encodeURIComponent(code)}">WhatsApp</a>`};
+ draw()}
+
+/* ---------- ADMIN ---------- */
+function applyLogin(){const first=!db.hash;$('#pw').placeholder=t('pwph');$('#pw2').placeholder=t('conf');$('#pw2').hidden=!first;$('#go').textContent=first?t('setpw'):t('login');$('#shw').textContent=t('show');$('#clr').textContent=t('clear');$('#lo').textContent=t('logout')}
+function adminInit(){
+ window.db=JSON.parse(localStorage.getItem(KEY)||'null')||{calls:[],staff:[],st:[...DEF],nid:1,sid:1,adm:'',lang:'en',log:[],nt:[]};
+ db.log??=[];db.nt??=[];window.save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Storage full! Download Excel + Backup now')}};
+ window.tab='ov';lang=db.lang||'en';applyLogin();
+ window.sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode((db.salt||'')+s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ $('#go').onclick=async()=>{const p=$('#pw').value,e=$('#err');e.textContent='';
+  if(!db.hash){if(p.length<6)return e.textContent=t('min6');if(p!==$('#pw2').value)return e.textContent=t('nomatch');db.salt=crypto.randomUUID();db.hash=await sha(p);save()}
+  else if(await sha(p)!==db.hash)return e.textContent=t('wrong');
+  sessionStorage.setItem('in','1');start()};
+ $('#pw').onkeydown=e=>e.key==='Enter'&&$('#go').click();
+ if(sessionStorage.getItem('in'))start()}
+function start(){$('#login').hidden=true;$('#app').hidden=false;setTimeout(logout,30*60*1e3);dedupe();draw()}
+function logout(){sessionStorage.clear();location.reload()}
+function go(x){tab=x;draw()}
+function setLang(l){db.lang=l;lang=l;save();applyLogin();draw()}
+function draw(){$('#lo').textContent=t('logout');
+ $('#main').innerHTML='<div class="pg">'+V[tab]()+'</div>';
+ $('#nav').innerHTML=['ov','num','staff','nt','set'].map(k=>{const u=k==='nt'?db.nt.filter(n=>!n.r).length:0;return `<button class="${k===tab?'on':''}" onclick="go('${k}')">${t(k)}${u?' 🔔'+u:''}</button>`}).join('');if(tab==='ov')count()}
+function count(){document.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n;let s=null;const f=ts=>{s??=ts;const k=Math.min((ts-s)/900,1);el.textContent=Math.round(n*k);k<1&&requestAnimationFrame(f)};requestAnimationFrame(f)})}
+const isO=c=>/order|ઓર્ડર/i.test(c.status||''),sn=c=>(db.staff.find(s=>s.id==c.sid)||{}).name||c.sn||'-';
+const bd=s=>`<span class="bd ${isO({status:s})?'ok':s?'':'nn'}">${esc(s||'—')}</span>`;
+const V={
+nt(){const h=`<h2>${t('nt')}</h2>`+(db.nt.length?`<button class="g" style="margin-bottom:.8rem" onclick="db.nt=[];save();draw()">${t('clrN')}</button>`+db.nt.map(n=>`<div class="card"><small>${fmt(n.at)}</small><div>${esc(n.m)}</div></div>`).join(''):`<div class="note">${t('noN')}</div>`);db.nt.forEach(n=>n.r=1);save();return h},
+ov(){const a=db.calls;return `<h2>${t('ov')}</h2><div class="grid">${[['total',a.length],['asgd',a.filter(c=>c.sid).length],['called',a.filter(c=>c.tries>0).length],['orders',a.filter(isO).length]].map(([l,n])=>`<div class="card"><div class="num" data-n="${n}">0</div>${t(l)}</div>`).join('')}</div>
+ <h3>${t('bys')}</h3><div class="tw"><table><tr><th>${t('stf')}</th><th>${t('asgd')}</th><th>${t('called')}</th><th>${t('orders')}</th></tr>${db.staff.map(s=>{const c=a.filter(x=>x.sid==s.id);return `<tr><td>${esc(s.name)}</td><td>${c.length}</td><td>${c.filter(x=>x.tries>0).length}</td><td>${c.filter(isO).length}</td></tr>`}).join('')}</table></div>`},
+num(){return `<h2>${t('addnum')}</h2><form class="row" onsubmit="addNum(event)"><input name="name" placeholder="${t('name')}" required><input name="city" placeholder="${t('city')}" required><input name="ph" placeholder="${t('phone')}" required><input name="note" placeholder="${t('note')}"><button>${t('add')}</button></form>
+ <textarea id="bulk" rows="3" placeholder="${t('bulkph')}"></textarea><button class="g" style="margin-bottom:1rem" onclick="bulk()">${t('addall')}</button>
+ <div class="card"><h3>${t('code')}</h3><textarea id="rc" rows="2" placeholder="${t('paste')}"></textarea><div class="bar"><button onclick="imp()">${t('addcode')}</button></div><div class="note" id="im">${t('hint')}</div></div>
+ <div class="card"><h3>${t('xl')}</h3><div class="bar"><label>${t('from')}<input type="date" id="xf"></label><label>${t('to')}<input type="date" id="xt"></label><button onclick="xl()">${t('xl')}</button></div><div class="note">${t('xlhint')}</div></div>
+ <div class="tw"><table><tr><th>${t('name')}</th><th>${t('city')}</th><th>${t('phs')}</th><th>${t('stf')}</th><th>${t('status')}</th><th>${t('notec')}</th><th>${t('calls')}</th><th>${t('last')}</th><th></th></tr>${db.calls.map((c,i)=>`<tr style="animation-delay:${Math.min(i,15)*40}ms"><td>${esc(c.name)}</td><td>${esc(c.city)}</td><td>${esc(c.ph)}</td><td>${esc(sn(c))}</td><td><select style="width:auto" onchange="setSt(${c.id},this.value)"><option value="">—</option>${db.st.map(x=>`<option ${c.status===x?'selected':''}>${esc(x)}</option>`).join('')}</select></td><td><input style="min-width:140px" value="${esc(c.rnote||c.note||'')}" onchange="setNo(${c.id},this.value)"></td><td>${c.tries||0}${c.rc?' ↺'+c.rc:''}</td><td>${fmt(c.at)}</td><td><a class="btn" href="tel:${esc(String(c.ph).replace(/[^\d+]/g,''))}" onclick="callA(${c.id})">📞</a> <button class="g" title="${t('recall')}" onclick="recall(${c.id})">↺</button> <button class="g" onclick="delC(${c.id})">✕</button></td></tr>`).join('')}</table></div>`},
+staff(){return `<h2>${t('staff')}</h2><form class="row" onsubmit="addStaff(event)"><input name="name" placeholder="${t('staffname')}" required><button>${t('addstaff')}</button></form><div class="note">${t('unas')}: ${db.calls.filter(c=>!c.sid).length}</div>
+ ${db.staff.map(s=>{const a=db.calls.filter(c=>c.sid==s.id),d=a.filter(c=>c.status).length;return `<div class="card"><h3>${esc(s.name)} · ${a.length} ${t('asg')} · ${d} ${t('done')} · ${a.length-d} ${t('pend')}</h3><div class="bar"><input id="an${s.id}" type="number" min="1" placeholder="${t('howmany')}"><button class="g" onclick="assign(${s.id})">${t('assign')}</button><button onclick="mkLink(${s.id})">${t('mklink')}</button><button class="g" onclick="rmStaff(${s.id})">${t('rmst')}</button></div><input id="lk${s.id}" readonly hidden></div>`}).join('')}
+ <div class="note">${t('linknote')}</div>`},
+set(){return `<h2>${t('set')}</h2><h3>${t('lang')}</h3><div class="bar" style="margin-bottom:1rem"><button class="${lang==='en'?'':'g'}" onclick="setLang('en')">English</button><button class="${lang==='gu'?'':'g'}" onclick="setLang('gu')">ગુજરાતી</button></div>
+ <h3>${t('sts')}</h3>${db.st.map((s,i)=>`<div class="bar"><span>${esc(s)}</span><button class="g" onclick="db.st.splice(${i},1);save();draw()">✕</button></div>`).join('')}
+ <form class="row" onsubmit="addSt(event)"><input name="s" placeholder="${t('newst')}" required><button>${t('add')}</button></form>
+ <h3>${t('wa')}</h3><input value="${esc(db.adm)}" placeholder="917698888126" onchange="db.adm=this.value.replace(/\\D/g,'');save()">
+ <div class="bar"><button class="g" onclick="cpw()">${t('chpw')}</button><button class="g" onclick="bk()">${t('bk')}</button><label class="card" style="cursor:pointer;margin:0">${t('rs')}<input type="file" accept=".json" hidden onchange="rs(this.files[0])"></label></div>
+ <div class="note">${t('dnote')}</div>`}};
+const fd=e=>{e.preventDefault();return Object.fromEntries(new FormData(e.target))};
+function addNum(e){const d=[];addCall(fd(e),d);dupNote(d);save();draw()}
+function bulk(){const d=[];let n=0;$('#bulk').value.split('\n').forEach(l=>{const p=l.split(/[,\t]/).map(x=>x.trim());if(p.length>=3&&p[2])n+=addCall({name:p[0],city:p[1],ph:p[2],note:p[3]||''},d)});dupNote(d);save();draw();toast(n+' '+t('added'))}
+function addStaff(e){db.staff.push({id:db.sid++,name:fd(e).name});save();draw()}
+function addSt(e){db.st.push(fd(e).s);save();draw()}
+function assign(id){const n=+$('#an'+id).value;db.calls.filter(c=>!c.sid).slice(0,n).forEach(c=>c.sid=id);save();draw()}
+function mkLink(id){const s=db.staff.find(x=>x.id==id),P={id:'s'+id,n:s.name,l:db.lang||'en',adm:db.adm,st:db.st,c:db.calls.filter(c=>c.sid==id&&!c.status).map(c=>[c.id,c.name,c.city,c.ph,c.note||'',c.rc||0])};
+ const l=location.href.split('#')[0]+'#s='+b64e(P),i=$('#lk'+id);i.hidden=false;i.value=l;i.select();navigator.clipboard&&navigator.clipboard.writeText(l)}
+const C=id=>db.calls.find(c=>c.id==id),now=()=>new Date().toISOString(),nph=x=>String(x||'').replace(/\D/g,'').slice(-10);
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent='🔔 '+m;document.body.appendChild(d);setTimeout(()=>d.remove(),5e3)}
+function note(m){db.nt.unshift({at:now(),m});db.nt=db.nt.slice(0,500);save();toast(m)}
+function logE(c,type){db.log.push({at:now(),type,name:c.name,city:c.city,ph:c.ph,staff:sn(c),status:c.status||'',note:c.rnote||c.note||''})}
+function addCall(o,d){const k=nph(o.ph);if(!k)return 0;if(db.calls.some(c=>nph(c.ph)===k)){d.push(o.name+' '+o.ph);return 0}db.calls.push({id:db.nid++,added:now(),...o,ph:o.ph.trim()});return 1}
+function dupNote(d){d.length&&note(t('dupn')+' ('+d.length+'): '+d.slice(0,5).join(', ')+(d.length>5?'…':''))}
+function dedupe(){const m=new Map,d=[];db.calls.forEach(c=>{const k=nph(c.ph);if(!k)return;const o=m.get(k);if(!o)m.set(k,c);else if(!o.status&&c.status){d.push(o.name+' '+o.ph);m.set(k,c)}else d.push(c.name+' '+c.ph)});
+ if(d.length){const keep=new Set(m.values());db.calls=db.calls.filter(c=>!nph(c.ph)||keep.has(c));dupNote(d);save()}}
+function setSt(id,v){const c=C(id);c.status=v;c.at=now();logE(c,'status');save();draw()}
+function setNo(id,v){C(id).rnote=v;save()}
+function callA(id){const c=C(id);c.tries=(c.tries||0)+1;c.at=now();logE(c,'call');save()}
+function recall(id){const c=C(id);logE(c,'recall');c.rc=(c.rc||0)+1;c.tb=c.tries||0;c.status='';c.rnote='';save();draw();toast(t('recall')+': '+c.name)}
+function delC(id){if(!confirm(t('delc')))return;logE(C(id),'delete');db.calls=db.calls.filter(x=>x.id!=id);save();draw()}
+function rmStaff(id){const s=db.staff.find(x=>x.id==id);if(!s||!confirm(t('rmsc')))return;db.calls.forEach(c=>{if(c.sid==id){if(c.status)c.sn=s.name;else delete c.sid}});db.staff=db.staff.filter(x=>x.id!=id);save();draw()}
+function imp(){try{const d=b64d($('#rc').value.trim());let n=0;Object.entries(d.r).forEach(([id,v])=>{const c=C(id);if(!c||(v.rv||0)!==(c.rc||0)||!(v.st||v.note||v.n)||(v.at&&v.at===c.at&&(v.st||'')===(c.status||'')&&(v.note||'')===(c.rnote||'')))return;
+ Object.assign(c,{status:v.st||c.status,rnote:v.note||c.rnote,at:v.at||c.at,tries:Math.max(c.tries||0,(c.tb||0)+(v.n||0))});logE(c,'status');n++});save();draw();$('#im').textContent=n+' '+t('upd')}catch(e){$('#im').textContent=t('bad')}}
+function xl(){if(!window.XLSX)return;const f=$('#xf').value,e=$('#xt').value,R=i=>!i||((!f||i.slice(0,10)>=f)&&(!e||i.slice(0,10)<=e)),w=XLSX.utils.book_new(),A=(n,a)=>XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(a),n);
+ A('Calls',db.calls.filter(c=>R(c.added||c.at)).map(c=>({Name:c.name,City:c.city,Phone:c.ph,Staff:sn(c),Status:c.status||'',Note:c.rnote||c.note||'',Calls:c.tries||0,Recalls:c.rc||0,Added:fmt(c.added),LastCall:fmt(c.at)})));
+ A('History',db.log.filter(x=>R(x.at)).map(x=>({Date:fmt(x.at),Type:x.type,Name:x.name,City:x.city,Phone:x.ph,Staff:x.staff,Status:x.status,Note:x.note})));
+ A('Staff',db.staff.map(x=>{const c=db.calls.filter(y=>y.sid==x.id);return{Staff:x.name,Assigned:c.length,Called:c.filter(y=>y.tries>0).length,Orders:c.filter(isO).length}}));
+ A('Notifications',db.nt.filter(x=>R(x.at)).map(x=>({Date:fmt(x.at),Message:x.m})));
+ XLSX.writeFile(w,'DG-Calls-'+(f||'all')+'_to_'+(e||now().slice(0,10))+'.xlsx')}
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
+function bk(){const c={...db};delete c.hash;delete c.salt;dl(new Blob([JSON.stringify(c)],{type:'application/json'}),'dg-calls-backup.json')}
+async function rs(f){if(!f)return;try{const d=JSON.parse(await f.text());['calls','staff','st','log','nt'].forEach(k=>{if(Array.isArray(d[k]))db[k]=d[k]});db.nid=d.nid||db.nid;db.sid=d.sid||db.sid;save();draw()}catch(e){}}
+async function cpw(){const p=prompt(t('newpw'));if(!p||p.length<6)return;db.hash=await sha(p);save()}
+if(location.hash.startsWith('#s=')){try{staffMode(b64d(location.hash.slice(3)))}catch(e){$('#login').hidden=true;document.body.insertAdjacentHTML('beforeend','<p style="padding:2rem">Invalid link / લિંક ખોટી છે</p>')}}
+else adminInit();
+</script></body></html>
